@@ -1,2 +1,2 @@
 TOP_K = 3
-EMBEDDING_MODEL = "multi-qa-MiniLM-L6-cos-v1"
+EMBEDDING_MODEL = "multi-qa-mpnet-base-dot-v1"

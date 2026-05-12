@@ -1,67 +1,211 @@
 # Semantic RAG & Vector Search Assessment
 
-This project implements a local context-aware retrieval pipeline for the Gen AI RAG/vector search assessment. It ingests technical paragraphs on AI, LLMs, and Python, embeds each paragraph, stores vectors in FAISS, and compares two retrieval strategies:
+This project implements a local context-aware retrieval pipeline for the Senior Gen AI Engineering assessment. It evaluates and compares two retrieval strategies using technical documentation focused on AI, LLMs, and Python.
 
-- Strategy A: raw query embedding search.
-- Strategy B: query expansion followed by embedding search.
+---
 
-## Setup
+# Retrieval Strategies
+
+## Strategy A — Raw Vector Search
+Traditional embedding-based similarity search using dense vector embeddings.
+
+## Strategy B — AI-Enhanced Retrieval
+Uses a mocked generative model to expand user queries into embedding-friendly technical language before performing vector search.
+
+---
+
+# Setup
+
+## Create Virtual Environment
 
 ```powershell
 python -m venv venv
+```
+
+## Install Dependencies
+
+```powershell
 venv\Scripts\pip install -r requirements.txt
 ```
 
-## Run Tests
+---
+
+# Running Tests
 
 ```powershell
 venv\Scripts\python.exe -m pytest
 ```
 
-## Run Benchmark
+---
+
+# Running Benchmark
 
 ```powershell
 venv\Scripts\python.exe -m app.benchmark
 ```
 
-The benchmark writes structured JSON to `outputs/benchmark_results.json` and a submission-ready comparison report to `retrieval_benchmark.md`.
+The benchmark generates:
 
-## Similarity Metric
+- Structured JSON results:
+  - `outputs/benchmark_results.json`
 
-The vector store uses FAISS `IndexFlatIP` with L2-normalized vectors. Inner product over normalized vectors is equivalent to cosine similarity, which is usually preferable for sentence embeddings because it compares semantic direction rather than vector magnitude.
+- Human-readable comparison report:
+  - `retrieval_benchmark.md`
 
-## Model Tradeoffs
+---
 
-While this project uses a high-accuracy "Base" model, real-world RAG systems often balance performance vs. latency:
+# Technical Configuration
 
-| Model | Size | Dimension | Use Case |
-| :--- | :--- | :--- | :--- |
-| **all-MiniLM-L6-v2** | 80MB | 384 | Generic baseline; trained for general sentence similarity. |
-| **multi-qa-MiniLM-L6-cos-v1** | **80MB** | **384** | **Specialist Search (used here)**; fine-tuned specifically for finding answers in documentation. |
-| **all-mpnet-base-v2** | 420MB | 768 | Heavyweight; maximum semantic depth but 5x larger/slower. |
+## Embedding Model
 
-## Key Results
+### `multi-qa-mpnet-base-dot-v1`
 
-Our benchmarking (detailed in `retrieval_benchmark.md`) shows that **Strategy B (Query Expansion)** significantly outperforms raw search:
+To closely simulate Vertex AI's `textembedding-gecko` behavior, the project uses a 768-dimensional heavyweight embedding model optimized for semantic technical retrieval.
 
-- **Overall Accuracy Gain**: **+23.4%** average similarity improvement.
-- **Precision Correction**: Fixed ranking errors in Query 2 (Quantisation) and Query 3 (Concurrency).
-- **Semantic Surfacing**: Successfully retrieved contextually relevant technical chunks that raw keyword matching missed entirely.
+### Key Characteristics
 
-## Similarity Metric
+- **Asymmetric Retrieval**
+  - Optimized for matching short user queries against longer technical passages.
 
-The vector store uses FAISS `IndexFlatIP` with L2-normalized vectors. Inner product over normalized vectors is equivalent to cosine similarity, which is usually preferable for sentence embeddings because it compares semantic direction rather than vector magnitude.
+- **Dimensionality**
+  - Uses **768 dimensions**, matching common production-grade embedding systems.
 
-Euclidean distance penalises differences in vector magnitude, which can 
-reflect sentence length rather than meaning. Cosine similarity avoids 
-this by measuring only the angle between vectors.
+- **High Semantic Depth**
+  - Better understanding of technical language and contextual relationships.
 
-## Vertex AI Vector Search Migration
+---
 
-For production on Google Cloud, the same document chunks would be embedded with Vertex AI `textembedding-gecko` or a newer approved embedding model, then written to a Vertex AI Vector Search index with stable chunk IDs and metadata. At query time, a generative model can rewrite or expand the user query, the expanded text can be embedded with the same model family, and the resulting vector can be sent to the deployed Matching Engine endpoint for nearest-neighbor retrieval.
+# Vector Store
 
-## Retrieval Precision
+## FAISS
 
-Strategy B improved semantic precision by enriching sparse user queries with domain-specific AI and Python terminology before embedding generation. When a user asks a broad question like *"How do language models retrieve and use external knowledge?"*, the raw embedding (Strategy A) captures only the surface-level semantics of those words. Strategy B appends synonyms and related concepts — RAG, retrieval augmented generation, vector search, embeddings — which shifts the query embedding closer to the vector subspace occupied by genuinely relevant documents.
+The system uses:
 
-This approach addresses a well-known weakness of single-vector retrieval: short, colloquial queries often lack the lexical overlap needed for high cosine similarity with technical passages. By expanding the query before encoding, we effectively bridge the vocabulary gap without introducing a reranker or additional model inference at search time. The benchmark results show that Strategy B consistently achieves higher average cosine similarity scores and, in several cases, surfaces concepts (e.g., vector embeddings, quantisation) that Strategy A ranked lower or missed entirely.
+```python
+faiss.IndexFlatIP
+```
+
+### Similarity Metric
+
+All document and query vectors are:
+
+- L2-normalized before indexing/searching
+
+This makes:
+
+```text
+Inner Product ≈ Cosine Similarity
+```
+
+Meaning retrieval focuses on semantic direction rather than vector magnitude.
+
+---
+
+# Model Tradeoffs
+
+Real-world RAG systems balance semantic performance against latency and compute cost.
+
+| Model | Size | Dimensions | Use Case |
+|---|---|---|---|
+| `all-MiniLM-L6-v2` | 80MB | 384 | Fast baseline; weaker technical understanding |
+| `multi-qa-MiniLM-L6-cos-v1` | 80MB | 384 | Efficient semantic search |
+| `multi-qa-mpnet-base-dot-v1` | 420MB | 768 | Selected model; strongest semantic depth |
+
+---
+
+# Query Expansion Strategy
+
+Strategy B uses a **Multi-Perspective Expansion Map** to bridge the vocabulary gap between colloquial user queries and dense technical documentation.
+
+## Enrichment
+
+Sparse user queries are expanded with domain-specific terminology such as:
+
+- GIL contention
+- RAG grounding
+- INT8 quantization
+- embedding retrieval
+- vector similarity
+- semantic indexing
+
+## Semantic Alignment
+
+Expanded terminology shifts the query vector closer to the technical semantic subspace occupied by relevant documents, improving retrieval precision and recall.
+
+---
+
+# Benchmark Results
+
+Benchmarking confirms that Strategy B consistently outperforms Strategy A.
+
+## Improvements Observed
+
+- Higher average cosine similarity scores
+- Better retrieval precision for complex technical queries
+- Reduced missing context
+- Successful surfacing of documents missed by raw vector search
+
+---
+
+# Vertex AI Migration Path
+
+This project is designed with a clear production migration strategy for Google Cloud.
+
+## Embeddings
+
+Replace local embeddings with:
+
+```text
+text-embedding-004
+```
+
+via Vertex AI.
+
+## Vector Database
+
+Deploy embeddings to:
+
+```text
+Vertex AI Vector Search (Matching Engine)
+```
+
+using the same 768-dimensional vector structure.
+
+## Query Expansion
+
+Replace the mocked expansion layer with:
+
+```text
+Gemini 1.5 Flash
+```
+
+to dynamically enrich queries before retrieval.
+
+---
+
+# Architecture Summary
+
+```text
+User Query
+    ↓
+Query Expansion (Strategy B)
+    ↓
+Embedding Generation
+    ↓
+FAISS Vector Search
+    ↓
+Semantic Retrieval
+    ↓
+Ranked Technical Context
+```
+
+---
+
+# Key Takeaways
+
+- Dense vector search works well for semantic retrieval.
+- Query expansion significantly improves contextual recall.
+- Technical embedding models outperform lightweight baselines for engineering documentation.
+- The architecture cleanly maps to scalable production deployment on Vertex AI.
+
+---
