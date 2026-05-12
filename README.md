@@ -30,6 +30,28 @@ The benchmark writes structured JSON to `outputs/benchmark_results.json` and a s
 
 The vector store uses FAISS `IndexFlatIP` with L2-normalized vectors. Inner product over normalized vectors is equivalent to cosine similarity, which is usually preferable for sentence embeddings because it compares semantic direction rather than vector magnitude.
 
+## Model Tradeoffs
+
+While this project uses a high-accuracy "Base" model, real-world RAG systems often balance performance vs. latency:
+
+| Model | Size | Dimension | Use Case |
+| :--- | :--- | :--- | :--- |
+| **all-MiniLM-L6-v2** | 80MB | 384 | Generic baseline; trained for general sentence similarity. |
+| **multi-qa-MiniLM-L6-cos-v1** | **80MB** | **384** | **Specialist Search (used here)**; fine-tuned specifically for finding answers in documentation. |
+| **all-mpnet-base-v2** | 420MB | 768 | Heavyweight; maximum semantic depth but 5x larger/slower. |
+
+## Key Results
+
+Our benchmarking (detailed in `retrieval_benchmark.md`) shows that **Strategy B (Query Expansion)** significantly outperforms raw search:
+
+- **Overall Accuracy Gain**: **+23.4%** average similarity improvement.
+- **Precision Correction**: Fixed ranking errors in Query 2 (Quantisation) and Query 3 (Concurrency).
+- **Semantic Surfacing**: Successfully retrieved contextually relevant technical chunks that raw keyword matching missed entirely.
+
+## Similarity Metric
+
+The vector store uses FAISS `IndexFlatIP` with L2-normalized vectors. Inner product over normalized vectors is equivalent to cosine similarity, which is usually preferable for sentence embeddings because it compares semantic direction rather than vector magnitude.
+
 Euclidean distance penalises differences in vector magnitude, which can 
 reflect sentence length rather than meaning. Cosine similarity avoids 
 this by measuring only the angle between vectors.

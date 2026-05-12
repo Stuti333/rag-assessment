@@ -7,7 +7,7 @@ import numpy as np
 class Retriever:
     def __init__(self):
         self.embedder = EmbeddingModel()
-        self.store = VectorStore(dimension=384)  # all-MiniLM-L6-v2 = 384 dims
+        self.store = VectorStore(dimension=384)  # multi-qa-MiniLM-L6-cos-v1 = 384 dims
         self.expander = MockGenerativeModel()
 
     def ingest(self, chunks: list[str]):
