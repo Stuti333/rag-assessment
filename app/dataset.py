@@ -1,0 +1,12 @@
+DOCUMENTS = [
+    "Transformer models use self-attention mechanisms to weigh the importance of each token in a sequence relative to all others, enabling parallel processing and long-range dependency capture without recurrence.",
+    "Retrieval-Augmented Generation (RAG) combines a dense retrieval step with a generative model, grounding responses in external knowledge and reducing hallucinations caused by relying solely on parametric memory.",
+    "Vector embeddings represent text as dense numerical vectors in high-dimensional space, where semantically similar phrases cluster together, enabling nearest-neighbour search instead of exact keyword matching.",
+    "Fine-tuning a pre-trained language model on a domain-specific dataset adapts its weights to specialised vocabulary and reasoning patterns, typically requiring far less compute than training from scratch.",
+    "Python's GIL (Global Interpreter Lock) prevents true multi-threaded CPU parallelism, so CPU-bound ML workloads are typically offloaded to multiprocessing, C extensions, or GPU kernels via libraries like PyTorch.",
+    "Quantisation reduces model size and inference latency by representing weights in lower precision formats such as INT8 or INT4, with minimal accuracy loss when applied with calibration datasets.",
+    "LangChain and LlamaIndex provide orchestration layers for building LLM pipelines, handling prompt templating, memory management, tool calling, and retrieval chains without rewriting boilerplate for each project.",
+    "Prompt engineering techniques such as chain-of-thought, few-shot examples, and role assignment significantly influence output quality without modifying model weights, making them the fastest lever for improving LLM behaviour.",
+    "FAISS (Facebook AI Similarity Search) indexes high-dimensional vectors using structures like IVF and HNSW, enabling approximate nearest-neighbour queries that scale to billions of vectors with sub-millisecond latency.",
+    "Python async frameworks like asyncio and httpx allow LLM applications to issue multiple API calls concurrently, reducing end-to-end latency in pipelines that fan out to several models or retrieval services simultaneously.",
+]

@@ -1,0 +1,2 @@
+TOP_K = 3
+EMBEDDING_MODEL = "all-MiniLM-L6-v2"
